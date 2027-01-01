@@ -1,0 +1,129 @@
+name: r21-login-oracle
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TEST_PASSWORD: "Rv7!qM2#xZ9pL4wT"
+  TEST_NAME: "James Carter"
+  TZ: America/New_York
+jobs:
+  login-info:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed login-info
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: info@bitgolder.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+          LOGIN_MODE: "1"
+          WRONG: "1"
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_login.mjs login-info || true
+  login-admin:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed login-admin
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: admin@bitgolder.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+          LOGIN_MODE: "1"
+          WRONG: "1"
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_login.mjs login-admin || true
+  login-ctrl:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed login-ctrl
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: maris.saalda0+r21noexist999@gmail.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+          LOGIN_MODE: "1"
+          WRONG: "1"
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_login.mjs login-ctrl || true
+  reg-numeric:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed reg-numeric
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: maris.saalda0+r21num${{ github.run_id }}@gmail.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+          EXTRA_JSON: '{"role":"admin","roleId":1,"role_id":1,"roles":["admin"],"is_admin":1,"isAdmin":1,"admin":1,"level":1,"type":1,"user_type":1}'
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_stock.mjs reg-numeric || true
