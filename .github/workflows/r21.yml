@@ -1,0 +1,96 @@
+name: r21-massassign
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  TEST_PASSWORD: "Rv7!qM2#xZ9pL4wT"
+  TEST_NAME: "James Carter"
+  TZ: America/New_York
+jobs:
+  staff-email:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed staff-email
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: r21staff${{ github.run_id }}@bitgolder.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+          EXTRA_JSON: '{"role":"admin","isAdmin":true,"is_admin":true,"admin":true,"userType":"admin","type":"admin"}'
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_stock.mjs staff-email || true
+  admin-acct:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed admin@bitgolder.com
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: admin@bitgolder.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_stock.mjs admin-acct || true
+  gmail-fields:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: hosts + deps
+        timeout-minutes: 10
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i ws
+      - name: stock chrome headed gmail-fields
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: maris.saalda0+r21mf${{ github.run_id }}@gmail.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+          EXTRA_JSON: '{"role":"admin","isAdmin":true,"is_admin":true,"admin":true,"userType":"admin","type":"admin"}'
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r21_stock.mjs gmail-fields || true
