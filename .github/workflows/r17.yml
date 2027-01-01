@@ -1,0 +1,195 @@
+name: r17-macos
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OOB_URL: https://webhook.site/760d53a6-d990-4fc5-8acb-103d0a3cb53e/r17
+  TEST_PASSWORD: "Rv7!qM2#xZ9pL4wT"
+  TEST_NAME: "James Carter"
+  TZ: America/New_York
+jobs:
+  mac14:
+    runs-on: macos-14
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: env-info
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          sw_vers || true
+          uname -a || true
+          sysctl -n machdep.cpu.brand_string hw.model 2>/dev/null || true
+          system_profiler SPDisplaysDataType 2>/dev/null | head -25 || true
+          curl -sS -m 15 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(ip|warp|loc)=' || true
+          ls /Applications | tr '\n' ' ' || true
+      - name: hosts + deps
+        timeout-minutes: 15
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          dscacheutil -q host -a name brunhild.challenges.cloudflare.com | head -6 || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i playwright ws
+          npx playwright install webkit chromium
+      - name: testkeys control (safaridriver)
+        timeout-minutes: 4
+        continue-on-error: true
+        env:
+          MODE: testkeys
+          TARGET_URL: http://127.0.0.1:8765/testkeys.html
+          WAIT_MS: "40000"
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory scripts >/tmp/http.log 2>&1 &
+          HTTP_PID=$!
+          sleep 1
+          node scripts/r17_safaridriver.mjs safari-testkeys || true
+          kill $HTTP_PID || true
+      - name: webkit headed register (mac14)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TEST_EMAIL: maris.saalda0@gmail.com
+          WAIT_MS: "110000"
+        run: node scripts/r17_pw.mjs webkit-headed
+      - name: safari applescript register (mac14)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          MODE: register
+          TEST_EMAIL: maris.saalda0+r17sa@gmail.com
+          WAIT_MS: "150000"
+        run: node scripts/r17_safari.mjs safari-applescript
+      - name: safari safaridriver register (mac14)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          MODE: register
+          TEST_EMAIL: maris.saalda0+r17sd@gmail.com
+          WAIT_MS: "130000"
+        run: node scripts/r17_safaridriver.mjs safari-safaridriver
+      - name: solvegate control (safaridriver)
+        timeout-minutes: 4
+        continue-on-error: true
+        env:
+          MODE: control
+          TARGET_URL: https://solvegate.io/demo
+          WAIT_MS: "75000"
+        run: node scripts/r17_safaridriver.mjs safari-control-solvegate || true
+
+  mac15:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: env-info
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          sw_vers || true
+          uname -a || true
+          sysctl -n machdep.cpu.brand_string hw.model 2>/dev/null || true
+          system_profiler SPDisplaysDataType 2>/dev/null | head -25 || true
+          curl -sS -m 15 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(ip|warp|loc)=' || true
+          ls /Applications | tr '\n' ' ' || true
+      - name: hosts + deps
+        timeout-minutes: 15
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i playwright ws
+          npx playwright install webkit chromium
+      - name: webkit headless register (mac15)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TEST_EMAIL: maris.saalda0+r17wh@gmail.com
+          WAIT_MS: "110000"
+        run: node scripts/r17_pw.mjs webkit-headless
+      - name: chromium headed register (mac15)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TEST_EMAIL: maris.saalda0+r17ch@gmail.com
+          WAIT_MS: "110000"
+        run: node scripts/r17_pw.mjs chromium-headed
+      - name: stock chrome headed (mac15)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          TEST_EMAIL: maris.saalda0+r17sc@gmail.com
+          ATTACH_DELAY_MS: "20000"
+          LOOP_MS: "90000"
+        run: |
+          ls -la "$CHROME_BIN" || true
+          node scripts/r17_stock.mjs stock-chrome-headed || true
+      - name: webkit headed explicit-render (mac15)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          MODE: render
+          WAIT_MS: "100000"
+        run: node scripts/r17_pw.mjs webkit-headed-render
+
+  mac13:
+    runs-on: macos-13
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: env-info
+        timeout-minutes: 3
+        continue-on-error: true
+        run: |
+          sw_vers || true
+          uname -a || true
+          sysctl -n machdep.cpu.brand_string hw.model 2>/dev/null || true
+          system_profiler SPDisplaysDataType 2>/dev/null | head -25 || true
+          curl -sS -m 15 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(ip|warp|loc)=' || true
+      - name: hosts + deps
+        timeout-minutes: 15
+        run: |
+          echo "104.18.16.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          echo "104.18.17.146 brunhild.challenges.cloudflare.com" | sudo tee -a /etc/hosts
+          sudo dscacheutil -flushcache || true
+          sudo killall -HUP mDNSResponder || true
+          npm init -y >/dev/null 2>&1 || true
+          npm i playwright ws
+          npx playwright install webkit chromium
+      - name: webkit headed register (mac13)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TEST_EMAIL: maris.saalda0+r17m13@gmail.com
+          WAIT_MS: "110000"
+        run: node scripts/r17_pw.mjs webkit-headed
+      - name: safari applescript register (mac13)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          MODE: register
+          TEST_EMAIL: maris.saalda0+r17sa13@gmail.com
+          WAIT_MS: "150000"
+        run: node scripts/r17_safari.mjs safari-applescript
+      - name: chromium headed register (mac13)
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          TEST_EMAIL: maris.saalda0+r17ch13@gmail.com
+          WAIT_MS: "110000"
+        run: node scripts/r17_pw.mjs chromium-headed
